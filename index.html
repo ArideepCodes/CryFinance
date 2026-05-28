@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CryFinance 💸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@300;400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#FFB6C1;--pink-deep:#FF85A2;--pink-dark:#FF5C8A;--pink-glow:rgba(255,92,138,.35);
+  --lavender:#D8B4FE;--lavender-deep:#C084FC;--lavender-glow:rgba(192,132,252,.3);
+  --navy:#0F0E1A;--navy-mid:#1A1833;--navy-light:#252347;--navy-soft:#2E2B52;
+  --rose-gold:#E8A0B4;--rose-gold-light:#F2C4D0;--rose-gold-glow:rgba(232,160,180,.4);
+  --cream:#FFF8F0;--cream-soft:#FFF0E6;--cream-muted:#F5E6DA;
+  --gold:#FFD700;--gold-soft:#FFEC8B;--gold-glow:rgba(255,215,0,.3);
+  --silver:#C0C0C0;--silver-light:#E0E0E0;
+  --white:#FFFFFF;--black:#000000;
+  --text-primary:#F0E6FF;--text-secondary:#B8A8D8;--text-muted:#7E6FA8;
+  --glass:rgba(255,255,255,.08);--glass-border:rgba(255,255,255,.12);
+  --glass-strong:rgba(255,255,255,.14);
+  --radius:16px;--radius-sm:10px;--radius-xs:6px;
+  --shadow:0 8px 32px rgba(0,0,0,.3);--shadow-sm:0 4px 16px rgba(0,0,0,.2);
+  --shadow-glow:0 0 40px var(--pink-glow);
+  --font-display:'Fredoka',sans-serif;--font-heading:'Poppins',sans-serif;--font-body:'Quicksand',sans-serif;
+  --nav-h:68px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:var(--font-body);background:var(--navy);color:var(--text-primary);
+  min-height:100vh;overflow-x:hidden;line-height:1.5;
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--lavender-deep);border-radius:10px}
+::selection{background:var(--pink-dark);color:var(--white)}
+
+/* STARTUP */
+#startup{
+  position:fixed;inset:0;z-index:10000;background:var(--navy);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .8s ease,transform .8s ease;
+}
+#startup.hide{opacity:0;transform:scale(1.1);pointer-events:none}
+#startup .logo{font-family:var(--font-display);font-size:3rem;font-weight:700;
+  background:linear-gradient(135deg,var(--pink),var(--lavender),var(--rose-gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:logoPulse 1.5s ease infinite alternate;
+}
+#startup .sub{color:var(--text-muted);font-size:.85rem;margin-top:8px;letter-spacing:1px}
+#startup .loading-text{
+  margin-top:32px;color:var(--text-secondary);font-size:.9rem;
+  height:24px;transition:opacity .3s;
+}
+#startup .bar-track{width:200px;height:3px;background:var(--navy-light);border-radius:10px;margin-top:20px;overflow:hidden}
+#startup .bar-fill{height:100%;width:0%;border-radius:10px;
+  background:linear-gradient(90deg,var(--pink),var(--lavender),var(--gold));transition:width .4s ease}
+@keyframes logoPulse{0%{filter:brightness(1) drop-shadow(0 0 20px var(--pink-glow))}100%{filter:brightness(1.2) drop-shadow(0 0 40px var(--lavender-glow))}}
+
+/* BG CANVAS */
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* AMBIENT GLOWS */
+.ambient{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;opacity:.4}
+.ambient-1{width:400px;height:400px;background:var(--pink-glow);top:-100px;left:-100px;animation:drift1 20s ease-in-out infinite}
+.ambient-2{width:350px;height:350px;background:var(--lavender-glow);bottom:-80px;right:-80px;animation:drift2 25s ease-in-out infinite}
+.ambient-3{width:250px;height:250px;background:var(--rose-gold-glow);top:50%;left:50%;transform:translate(-50%,-50%);animation:drift3 18s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,60px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,-80px)}}
+@keyframes drift3{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-30%,-60%) scale(1.2)}}
+
+/* APP */
+#app{position:relative;z-index:1;min-height:100vh;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 20px)}
+
+/* STOCK TICKER */
+.ticker{
+  background:rgba(0,0,0,.3);border-bottom:1px solid var(--glass-border);
+  padding:6px 0;overflow:hidden;white-space:nowrap;font-size:.75rem;
+}
+.ticker-inner{display:inline-block;animation:tickerScroll 30s linear infinite}
+.ticker-item{display:inline-block;margin:0 20px;color:var(--text-muted)}
+.ticker-item .up{color:#6EE7B7}.ticker-item .down{color:var(--pink-deep)}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* HEADER */
+.app-header{
+  padding:16px 20px 8px;display:flex;align-items:center;justify-content:space-between;
+}
+.app-header .brand{font-family:var(--font-display);font-size:1.5rem;font-weight:700;
+  background:linear-gradient(135deg,var(--pink),var(--lavender));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;
+  transition:transform .2s;
+}
+.app-header .brand:active{transform:scale(.95)}
+.header-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--glass-border);
+  background:var(--glass);color:var(--text-secondary);font-size:1.1rem;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:all .2s;position:relative;
+}
+.icon-btn:hover,.icon-btn:active{background:var(--glass-strong);color:var(--text-primary);transform:scale(1.05)}
+.icon-btn .badge{position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;
+  background:var(--pink-dark);font-size:.6rem;color:var(--white);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-heading)}
+
+/* PAGES */
+.page{display:none;padding:0 20px 20px;animation:pageIn .4s ease}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{
+  background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);
+  padding:20px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:transform .2s,box-shadow .2s;
+}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-glow)}
+.card-luxury{
+  background:linear-gradient(135deg,rgba(255,182,193,.12),rgba(216,180,254,.12),rgba(232,160,180,.08));
+  border:1px solid rgba(255,182,193,.2);position:relative;overflow:hidden;
+}
+.card-luxury::before{
+  content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;
+  background:radial-gradient(circle,rgba(255,215,0,.06) 0%,transparent 70%);pointer-events:none;
+}
+
+/* BALANCE CARD */
+.balance-card{padding:28px 24px;margin-bottom:16px}
+.balance-label{font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
+.balance-amount{font-family:var(--font-display);font-size:2.6rem;font-weight:700;
+  background:linear-gradient(135deg,var(--cream),var(--pink),var(--lavender));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  transition:transform .3s;
+}
+.balance-amount.shake{animation:balanceShake .5s ease}
+@keyframes balanceShake{0%,100%{transform:translateX(0)}10%,50%,90%{transform:translateX(-4px)}30%,70%{transform:translateX(4px)}}
+.balance-sub{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.balance-card .wallet-mood{position:absolute;top:20px;right:20px;font-size:1.8rem;animation:floatEmoji 3s ease-in-out infinite}
+@keyframes floatEmoji{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-card{padding:16px;text-align:center}
+.stat-value{font-family:var(--font-heading);font-size:1.3rem;font-weight:700;color:var(--cream)}
+.stat-label{font-size:.72rem;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:1px}
+
+/* BROKE METER */
+.broke-meter{margin-bottom:16px}
+.broke-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.broke-title{font-family:var(--font-heading);font-size:.9rem;font-weight:600}
+.broke-label{font-size:.75rem;color:var(--pink-deep);font-weight:600}
+.broke-track{height:8px;background:var(--navy-light);border-radius:10px;overflow:hidden}
+.broke-fill{height:100%;border-radius:10px;transition:width 1s ease,background 1s ease;
+  background:linear-gradient(90deg,#6EE7B7,#FFEC8B,var(--pink-deep),#EF4444)}
+
+/* INSIGHT */
+.insight-card{padding:16px 20px;margin-bottom:16px;border-left:3px solid var(--pink-deep);
+  font-size:.88rem;color:var(--text-secondary);line-height:1.6;font-style:italic}
+
+/* SECTION TITLE */
+.section-title{font-family:var(--font-heading);font-size:1rem;font-weight:600;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px}
+.section-title .dot{width:6px;height:6px;border-radius:50%;background:var(--pink-deep)}
+
+/* EXPENSE ITEM */
+.expense-item{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-sm);
+  margin-bottom:8px;transition:all .2s;cursor:default;
+}
+.expense-item:hover{background:var(--glass-strong)}
+.expense-item .cat-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:1.2rem;flex-shrink:0}
+.expense-item .info{flex:1;min-width:0}
+.expense-item .name{font-family:var(--font-heading);font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.expense-item .meta{font-size:.72rem;color:var(--text-muted);margin-top:2px}
+.expense-item .amount{font-family:var(--font-heading);font-weight:700;font-size:.95rem;color:var(--pink-deep);flex-shrink:0}
+.expense-item .del-btn{
+  width:28px;height:28px;border-radius:50%;border:none;background:rgba(239,68,68,.15);
+  color:#EF4444;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;opacity:0;
+}
+.expense-item:hover .del-btn,.expense-item .del-btn:focus{opacity:1}
+.expense-item .del-btn:hover{background:rgba(239,68,68,.3);transform:scale(1.1)}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--radius-sm);border:none;cursor:pointer;
+  font-family:var(--font-heading);font-size:.88rem;font-weight:600;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.btn:active{transform:scale(.95)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--pink-deep),var(--lavender-deep));
+  color:var(--white);box-shadow:0 4px 20px var(--pink-glow);
+}
+.btn-primary:hover{box-shadow:0 6px 30px var(--pink-glow);transform:translateY(-1px)}
+.btn-ghost{
+  background:var(--glass);border:1px solid var(--glass-border);color:var(--text-secondary);
+}
+.btn-ghost:hover{background:var(--glass-strong);color:var(--text-primary)}
+.btn-danger{background:rgba(239,68,68,.15);color:#EF4444;border:1px solid rgba(239,68,68,.2)}
+.btn-danger:hover{background:rgba(239,68,68,.25)}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),#F59E0B);color:var(--navy);
+  box-shadow:0 4px 20px var(--gold-glow);
+}
+.btn-full{width:100%}
+.btn-sm{padding:8px 16px;font-size:.8rem}
+
+/* JELLY EFFECT */
+.jelly{animation:jellyBounce .4s ease}
+@keyframes jellyBounce{0%{transform:scale(1)}30%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+/* INPUTS */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:.78rem;color:var(--text-muted);margin-bottom:6px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.form-input,.form-select{
+  width:100%;padding:12px 16px;border-radius:var(--radius-sm);
+  border:1px solid var(--glass-border);background:var(--glass);
+  color:var(--text-primary);font-family:var(--font-body);font-size:.9rem;
+  transition:all .2s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.form-input:focus,.form-select:focus{outline:none;border-color:var(--pink-deep);box-shadow:0 0 0 3px var(--pink-glow)}
+.form-input::placeholder{color:var(--text-muted)}
+.form-select option{background:var(--navy-mid);color:var(--text-primary)}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.6);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:none;align-items:flex-end;justify-content:center;
+  animation:modalBgIn .3s ease;
+}
+.modal-overlay.show{display:flex}
+@keyframes modalBgIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:500px;max-height:85vh;background:var(--navy-mid);
+  border:1px solid var(--glass-border);border-radius:var(--radius) var(--radius) 0 0;
+  padding:24px;overflow-y:auto;animation:modalSlideUp .4s cubic-bezier(.16,1,.3,1);
+}
+@keyframes modalSlideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;border-radius:4px;background:var(--glass-border);margin:0 auto 20px}
+.modal-title{font-family:var(--font-heading);font-size:1.15rem;font-weight:700;margin-bottom:20px}
+
+/* TOAST */
+#toast-container{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9000;width:90%;max-width:400px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  padding:14px 18px;border-radius:var(--radius-sm);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  font-size:.84rem;line-height:1.5;pointer-events:auto;
+  animation:toastIn .4s cubic-bezier(.16,1,.3,1);
+  border:1px solid var(--glass-border);
+}
+.toast.info{background:rgba(216,180,254,.2);color:var(--lavender)}
+.toast.warn{background:rgba(255,182,193,.2);color:var(--pink)}
+.toast.success{background:rgba(110,231,183,.15);color:#6EE7B7}
+.toast.chaos{background:rgba(255,215,0,.15);color:var(--gold-soft)}
+.toast.hide{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(-20px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-20px) scale(.95)}}
+
+/* BOTTOM NAV */
+#bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:4000;
+  background:rgba(15,14,26,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--glass-border);
+  padding:6px 0 calc(6px + var(--safe-b));
+  display:flex;justify-content:space-around;align-items:center;
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 8px;cursor:pointer;transition:all .2s;
+  -webkit-tap-highlight-color:transparent;border:none;background:none;color:var(--text-muted);
+}
+.nav-item svg{width:22px;height:22px;transition:all .2s}
+.nav-item span{font-size:.62rem;font-family:var(--font-heading);font-weight:600;letter-spacing:.3px;transition:color .2s}
+.nav-item.active svg{filter:drop-shadow(0 0 8px var(--pink-glow))}
+.nav-item.active{color:var(--pink-deep)}
+.nav-item.active span{color:var(--pink-deep)}
+.nav-item:active{transform:scale(.9)}
+
+/* AFFORD CALCULATOR */
+.afford-result{
+  margin-top:20px;padding:24px;border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(255,182,193,.08),rgba(216,180,254,.08));
+  border:1px solid var(--glass-border);display:none;
+}
+.afford-result.show{display:block;animation:pageIn .5s ease}
+.afford-score-ring{width:120px;height:120px;margin:0 auto 16px;position:relative}
+.afford-score-ring svg{transform:rotate(-90deg)}
+.afford-score-ring .score-text{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:2rem;font-weight:700;
+}
+.afford-score-ring .score-label{font-size:.65rem;color:var(--text-muted);font-family:var(--font-heading);font-weight:500}
+.afford-verdict{font-family:var(--font-heading);font-size:1.1rem;font-weight:700;text-align:center;margin-bottom:16px;line-height:1.5}
+.afford-bars{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.afford-bar-row{display:flex;align-items:center;gap:10px}
+.afford-bar-label{font-size:.75rem;color:var(--text-muted);width:110px;flex-shrink:0}
+.afford-bar-track{flex:1;height:6px;background:var(--navy-light);border-radius:10px;overflow:hidden}
+.afford-bar-fill{height:100%;border-radius:10px;transition:width 1s ease}
+.afford-bar-val{font-size:.72rem;font-weight:700;width:36px;text-align:right;flex-shrink:0}
+.afford-advice{padding:14px 16px;background:var(--glass);border-radius:var(--radius-sm);font-size:.84rem;
+  color:var(--text-secondary);line-height:1.6;border-left:3px solid var(--lavender-deep)}
+
+/* SAVINGS GOAL CARD */
+.goal-card{
+  padding:18px;margin-bottom:12px;
+  background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);
+  transition:all .2s;
+}
+.goal-card:hover{background:var(--glass-strong)}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.goal-name{font-family:var(--font-heading);font-weight:600;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.goal-amounts{font-size:.78rem;color:var(--text-muted)}
+.goal-track{height:8px;background:var(--navy-light);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.goal-fill{height:100%;border-radius:10px;transition:width .8s ease;
+  background:linear-gradient(90deg,var(--lavender-deep),var(--pink-deep))}
+.goal-footer{display:flex;justify-content:space-between;align-items:center}
+.goal-pct{font-family:var(--font-heading);font-size:.8rem;font-weight:700;color:var(--lavender)}
+.goal-actions{display:flex;gap:6px}
+.goal-actions button{
+  width:30px;height:30px;border-radius:50%;border:1px solid var(--glass-border);
+  background:var(--glass);color:var(--text-secondary);cursor:pointer;font-size:.85rem;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.goal-actions button:hover{background:var(--glass-strong);color:var(--text-primary)}
+.goal-actions button:active{transform:scale(.9)}
+
+/* SUBSCRIPTION ITEM */
+.sub-item{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-sm);
+  margin-bottom:8px;transition:all .2s;
+}
+.sub-item:hover{background:var(--glass-strong)}
+.sub-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+  background:linear-gradient(135deg,rgba(255,182,193,.15),rgba(216,180,254,.15))}
+.sub-info{flex:1}
+.sub-name{font-family:var(--font-heading);font-size:.88rem;font-weight:600}
+.sub-cycle{font-size:.72rem;color:var(--text-muted)}
+.sub-amount{font-family:var(--font-heading);font-weight:700;color:var(--pink-deep);font-size:.95rem}
+.sub-del{
+  width:28px;height:28px;border-radius:50%;border:none;background:rgba(239,68,68,.12);
+  color:#EF4444;cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;opacity:0;
+}
+.sub-item:hover .sub-del{opacity:1}
+.sub-del:hover{background:rgba(239,68,68,.25)}
+.sub-total{
+  padding:16px;background:linear-gradient(135deg,rgba(255,92,138,.1),rgba(192,132,252,.1));
+  border:1px solid rgba(255,182,193,.15);border-radius:var(--radius-sm);
+  display:flex;justify-content:space-between;align-items:center;margin-top:16px;
+}
+.sub-total-label{font-size:.85rem;color:var(--text-muted)}
+.sub-total-amount{font-family:var(--font-heading);font-size:1.3rem;font-weight:700;color:var(--pink-deep)}
+
+/* AURA SCAN */
+.aura-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.aura-item{
+  padding:18px 14px;text-align:center;border-radius:var(--radius);
+  background:var(--glass);border:1px solid var(--glass-border);
+  transition:all .3s;
+}
+.aura-item:hover{transform:translateY(-3px);box-shadow:var(--shadow-glow)}
+.aura-ring{width:70px;height:70px;margin:0 auto 10px;position:relative}
+.aura-ring svg{transform:rotate(-90deg)}
+.aura-ring .aura-val{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-heading);font-size:.95rem;font-weight:700;
+}
+.aura-name{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.aura-personality{
+  padding:24px;text-align:center;border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(255,182,193,.1),rgba(216,180,254,.1),rgba(255,215,0,.05));
+  border:1px solid var(--glass-border);
+}
+.aura-personality .label{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.aura-personality .type{font-family:var(--font-display);font-size:1.4rem;font-weight:700;
+  background:linear-gradient(135deg,var(--pink),var(--gold),var(--lavender));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+.aura-personality .desc{font-size:.84rem;color:var(--text-secondary);line-height:1.6}
+
+/* CONFETTI */
+.confetti-piece{
+  position:fixed;width:8px;height:8px;z-index:8000;pointer-events:none;
+  animation:confettiFall 2s ease forwards;
+}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translateY(0) rotate(0deg) scale(1)}
+  100%{opacity:0;transform:translateY(100vh) rotate(720deg) scale(.3)}
+}
+
+/* BILLIONAIRE MODE */
+body.billionaire .ambient-1{background:var(--gold-glow)!important}
+body.billionaire .ambient-2{background:var(--gold-glow)!important}
+body.billionaire .ambient-3{background:rgba(255,215,0,.25)!important}
+body.billionaire .balance-amount{
+  background:linear-gradient(135deg,var(--gold),#FFF,var(--gold))!important;
+  -webkit-background-clip:text!important;
+}
+body.billionaire .nav-item.active{color:var(--gold)!important}
+body.billionaire .nav-item.active svg{filter:drop-shadow(0 0 8px var(--gold-glow))!important}
+
+/* DRAMATIC FLASH */
+.dramatic-flash{
+  position:fixed;inset:0;z-index:7000;pointer-events:none;
+  background:rgba(255,92,138,.15);animation:flashOut .6s ease forwards;
+}
+@keyframes flashOut{to{opacity:0}}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-muted)}
+.empty-state .icon{font-size:2.5rem;margin-bottom:12px;opacity:.5}
+.empty-state .text{font-size:.88rem;line-height:1.6}
+
+/* FOOTER */
+.app-footer{
+  text-align:center;padding:30px 20px 10px;color:var(--text-muted);font-size:.75rem;
+  line-height:1.8;
+}
+.app-footer .credit{color:var(--rose-gold);font-weight:600}
+.app-footer .sub-credit{font-style:italic;color:var(--text-muted);opacity:.7}
+
+/* CATEGORY COLORS */
+.cat-food{background:rgba(255,182,193,.2);color:var(--pink)}
+.cat-gaming{background:rgba(192,132,252,.2);color:var(--lavender-deep)}
+.cat-shopping{background:rgba(232,160,180,.2);color:var(--rose-gold)}
+.cat-emotional{background:rgba(239,68,68,.15);color:#F87171}
+.cat-gym{background:rgba(110,231,183,.15);color:#6EE7B7}
+.cat-late{background:rgba(99,102,241,.15);color:#A5B4FC}
+.cat-online{background:rgba(216,180,254,.15);color:var(--lavender)}
+.cat-delulu{background:rgba(255,215,0,.15);color:var(--gold)}
+.cat-productivity{background:rgba(96,165,250,.15);color:#93C5FD}
+.cat-needed{background:rgba(45,212,191,.15);color:#5EEAD4}
+
+/* RESPONSIVE */
+@media(min-width:600px){
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+  .aura-grid{grid-template-columns:repeat(4,1fr)}
+  .modal{border-radius:var(--radius);margin-bottom:40px}
+  #app{max-width:600px;margin:0 auto}
+  #bottom-nav{max-width:600px;left:50%;transform:translateX(-50%);border-radius:var(--radius) var(--radius) 0 0}
+}
+@media(min-width:900px){
+  #app{max-width:700px}
+  #bottom-nav{max-width:700px}
+  .aura-grid{grid-template-columns:repeat(4,1fr)}
+}
+
+/* REDUCED MOTION */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* FILTER PILLS */
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.pill{
+  padding:6px 14px;border-radius:20px;border:1px solid var(--glass-border);
+  background:var(--glass);color:var(--text-muted);font-size:.75rem;font-family:var(--font-heading);
+  font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.pill:hover{background:var(--glass-strong);color:var(--text-secondary)}
+.pill.active{background:linear-gradient(135deg,var(--pink-deep),var(--lavender-deep));color:var(--white);border-color:transparent}
+
+/* HISTORY DATE */
+.date-sep{font-size:.72rem;color:var(--text-muted);font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;padding:8px 0 4px;border-bottom:1px solid var(--glass-border);margin-bottom:8px;margin-top:8px}
+
+/* DANGER ZONE */
+.danger-zone{
+  padding:14px 18px;border-radius:var(--radius-sm);
+  background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);
+  margin-top:16px;display:flex;align-items:center;gap:10px;
+}
+.danger-zone .icon{font-size:1.3rem}
+.danger-zone .text{font-size:.82rem;color:#F87171;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- STARTUP -->
+<div id="startup">
+  <div class="logo">CryFinance</div>
+  <div class="sub">Financially unstable. Aesthetically budgeting.</div>
+  <div class="loading-text" id="loadText"></div>
+  <div class="bar-track"><div class="bar-fill" id="loadBar"></div></div>
+</div>
+
+<!-- AMBIENT GLOWS -->
+<div class="ambient ambient-1"></div>
+<div class="ambient ambient-2"></div>
+<div class="ambient ambient-3"></div>
+
+<!-- BG CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- APP -->
+<div id="app" style="opacity:0;transition:opacity .6s ease">
+
+  <!-- TICKER -->
+  <div class="ticker" id="ticker">
+    <div class="ticker-inner" id="tickerInner"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand" id="brandLogo" title="CryFinance">CryFinance</div>
+    <div class="header-actions">
+      <button class="icon-btn" id="billionaireBtn" title="Billionaire Mode" aria-label="Toggle billionaire mode">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+      <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="badge" id="notifBadge" style="display:none">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="page-dashboard">
+    <div class="card card-luxury balance-card" id="balanceCard">
+      <div class="wallet-mood" id="walletMood">😭</div>
+      <div class="balance-label">Total Balance</div>
+      <div class="balance-amount" id="balanceDisplay">$0.00</div>
+      <div class="balance-sub" id="balanceSub">Financial stability loading...</div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+      <div class="card stat-card"><div class="stat-value" id="statSpent">$0</div><div class="stat-label">Spent</div></div>
+      <div class="card stat-card"><div class="stat-value" id="statSaved">$0</div><div class="stat-label">Saved</div></div>
+      <div class="card stat-card"><div class="stat-value" id="statSubs">$0</div><div class="stat-label">Subs</div></div>
+      <div class="card stat-card"><div class="stat-value" id="statCount">0</div><div class="stat-label">Purchases</div></div>
+    </div>
+
+    <div class="card broke-meter">
+      <div class="broke-header">
+        <span class="broke-title">Broke Meter</span>
+        <span class="broke-label" id="brokeLabel">Calculating...</span>
+      </div>
+      <div class="broke-track"><div class="broke-fill" id="brokeFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="card insight-card" id="insightCard">Loading emotional insight...</div>
+
+    <div class="section-title"><span class="dot"></span>Recent Purchases</div>
+    <div id="recentExpenses"></div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section class="page" id="page-expenses">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="section-title" style="margin-bottom:0"><span class="dot"></span>Expenses</div>
+      <button class="btn btn-primary btn-sm" id="addExpenseBtn">+ Add</button>
+    </div>
+    <div class="filter-pills" id="filterPills"></div>
+    <div id="expenseList"></div>
+  </section>
+
+  <!-- AFFORD CHECK -->
+  <section class="page" id="page-afford">
+    <div class="section-title"><span class="dot"></span>Can I Afford This?</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="form-group">
+        <label class="form-label">Product Name</label>
+        <input class="form-input" id="affordName" placeholder="What do you want desperately?" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price</label>
+        <input class="form-input" id="affordPrice" type="number" min="0" step="0.01" placeholder="The damage amount...">
+      </div>
+      <button class="btn btn-primary btn-full" id="affordCheckBtn">Analyze My Financial Doom</button>
+    </div>
+    <div class="afford-result" id="affordResult"></div>
+  </section>
+
+  <!-- SAVINGS -->
+  <section class="page" id="page-savings">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="section-title" style="margin-bottom:0"><span class="dot"></span>Savings Goals</div>
+      <button class="btn btn-primary btn-sm" id="addGoalBtn">+ New Goal</button>
+    </div>
+    <div class="card" style="padding:16px 20px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Total Saved</div>
+      <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--lavender)" id="totalSaved">$0.00</div></div>
+      <div style="text-align:right"><div style="font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">Goals</div>
+      <div style="font-family:var(--font-heading);font-size:1.5rem;font-weight:700" id="goalCount">0</div></div>
+    </div>
+    <div id="goalsList"></div>
+  </section>
+
+  <!-- SUBSCRIPTIONS -->
+  <section class="page" id="page-subscriptions">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="section-title" style="margin-bottom:0"><span class="dot"></span>Subscriptions</div>
+      <button class="btn btn-primary btn-sm" id="addSubBtn">+ Add</button>
+    </div>
+    <div id="subList"></div>
+    <div class="sub-total" id="subTotal" style="display:none">
+      <span class="sub-total-label">Monthly Bleed</span>
+      <span class="sub-total-amount" id="subTotalAmount">$0.00</span>
+    </div>
+    <div class="danger-zone" id="dangerZone" style="display:none">
+      <span class="icon">🚨</span>
+      <span class="text" id="dangerText"></span>
+    </div>
+  </section>
+
+  <!-- AURA SCAN -->
+  <section class="page" id="page-aura">
+    <div class="section-title"><span class="dot"></span>Financial Aura Scanner</div>
+    <div class="aura-grid" id="auraGrid"></div>
+    <div class="aura-personality" id="auraPersonality">
+      <div class="label">Your Financial Personality</div>
+      <div class="type" id="auraType">Scanning...</div>
+      <div class="desc" id="auraDesc"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <div class="credit">Developed emotionally by Arideep Kanshabanik</div>
+    <div class="sub-credit">Financially supported by delusion.</div>
+  </footer>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav id="bottom-nav" style="opacity:0;transition:opacity .6s ease">
+  <button class="nav-item active" data-page="dashboard" aria-label="Dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" data-page="expenses" aria-label="Expenses">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    <span>Expenses</span>
+  </button>
+  <button class="nav-item" data-page="afford" aria-label="Afford Check">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span>Check</span>
+  </button>
+  <button class="nav-item" data-page="savings" aria-label="Savings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9.1C1.7 11 2 13 2 13h2c0-1.5.5-2.5 1-3.2"/></svg>
+    <span>Savings</span>
+  </button>
+  <button class="nav-item" data-page="subscriptions" aria-label="Subscriptions">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    <span>Subs</span>
+  </button>
+  <button class="nav-item" data-page="aura" aria-label="Aura Scan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2z"/></svg>
+    <span>Aura</span>
+  </button>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent">
+    <div class="modal-handle"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div id="toast-container"></div>
+
+<script>
+/* ===========================
+   CryFinance - Complete App
+   =========================== */
+
+// ---- CATEGORIES ----
+const CATEGORIES = [
+  {id:'food',name:'Food',icon:'🍔',cls:'cat-food'},
+  {id:'gaming',name:'Gaming',icon:'🎮',cls:'cat-gaming'},
+  {id:'shopping',name:'Shopping',icon:'🛍️',cls:'cat-shopping'},
+  {id:'emotional',name:'Emotional Damage',icon:'💔',cls:'cat-emotional'},
+  {id:'gym',name:'Gym',icon:'💪',cls:'cat-gym'},
+  {id:'late',name:'Late Night Decisions',icon:'🌙',cls:'cat-late'},
+  {id:'online',name:'Online Shopping',icon:'📦',cls:'cat-online'},
+  {id:'delulu',name:'Delulu Purchases',icon:'✨',cls:'cat-delulu'},
+  {id:'productivity',name:'Productivity Stuff',icon:'📚',cls:'cat-productivity'},
+  {id:'needed',name:'Needed It Emotionally',icon:'😭',cls:'cat-needed'}
+];
+
+const CAT_MAP = {};
+CATEGORIES.forEach(c => CAT_MAP[c.id] = c);
+
+// ---- FUNNY MESSAGES ----
+const MSG = {
+  expense: [
+    "💀 Bestie respectfully why did we buy this.",
+    "😭 Financial stability left the chat.",
+    "💅 Broke but aesthetically thriving.",
+    "📉 Your wallet is crying in 4K.",
+    "✨ Delusion keeping this budget alive.",
+    "☁️ Emotionally expensive purchase detected.",
+    "🚨 Impulse purchase energy increasing rapidly.",
+    "💀 This spending pattern feels personal.",
+    "🛌 Bank account entering recovery mode.",
+    "🎨 Money well spent? Debatable. Vibes? Immaculate.",
+    "💀 Receipt looking like a crime scene.",
+    "😭 Another emotionally motivated purchase?",
+    "💅 Main character purchases detected.",
+    "📉 Self control unavailable at this time.",
+    "✨ Financially terrible. Aura wise incredible.",
+    "💀 Bro this purchase was NOT character development.",
+    "🛌 Respectfully you did not need this.",
+    "😭 Your bank account watching this in horror.",
+    "☁️ Touch grass before purchasing next time.",
+    "💅 Spent money like it owed me something."
+  ],
+  savings: [
+    "💖 Proud of you for not buying another useless thing.",
+    "✨ Financial discipline unlocked. Kind of.",
+    "🌟 Saving money? Who are you and what have you done?",
+    "💕 The financially responsible version of you is hot.",
+    "🦋 Character development in progress...",
+    "🌈 Savings growing faster than your impulsive thoughts.",
+    "🎀 One step closer to not being broke. Maybe."
+  ],
+  insight: [
+    "💀 73% of spending caused by emotional instability.",
+    "😭 Your wallet fears midnight online shopping.",
+    "☁️ Financial decisions questionable but vibes immaculate.",
+    "💅 Main character purchases detected this month.",
+    "🚨 Subscription count entering dangerous territory.",
+    "📉 Broke arc progressing beautifully.",
+    "✨ Financially unstable but spiritually billionaire.",
+    "💀 Money disappears faster than your motivation.",
+    "😭 Impulse buys at 2 AM are funding your broke era.",
+    "💅 Living beyond means but within delusions.",
+    "🛌 Your bank account needs therapy more than you do.",
+    "✨ Financial literacy? Never heard of her.",
+    "💀 This month's spending has a main character syndrome.",
+    "😭 Savings account looking at expenses like 😳",
+    "☁️ Financial red flags but the aesthetic is green."
+  ],
+  afford: {
+    yes: [
+      "💅 Go ahead queen, you kinda earned this.",
+      "✨ Technically affordable. Emotionally questionable.",
+      "😍 Treat yourself. The economy is already treating you badly.",
+      "🌟 Not gonna lie, this is within budget. Don't get used to it.",
+      "💖 Financially responsible purchase detected. Rare. Cherish it."
+    ],
+    maybe: [
+      "💀 Technically no. Emotionally yes.",
+      "😭 Buying this may activate survival mode.",
+      "💅 Financially terrible. Aura wise incredible.",
+      "🤡 You CAN afford it. Should you? Debatable.",
+      "⚠️ This purchase lives in the grey area of bad decisions.",
+      "☁️ Your wallet is nervous but your heart says yes."
+    ],
+    no: [
+      "💀 Absolutely not. Put the phone down.",
+      "😭 This would activate maximum broke mode.",
+      "🛌 Financial suicide in a single click.",
+      "🚨 Your bank account just filed a restraining order.",
+      "💀 Even your delusion can't afford this.",
+      "📉 This purchase would end your financial era."
+    ]
+  },
+  therapy: [
+    "Have you considered that retail therapy is not actual therapy?",
+    "Your shopping cart has more issues than a magazine subscription.",
+    "Maybe talk to your feelings instead of your credit card.",
+    "Financial advice: close the app. Open a savings account. Cry.",
+    "Your impulse control called. It's not coming back.",
+    "Pro tip: money you don't spend is money you still have. Revolutionary.",
+    "Your bank account is not a suggestion. It's a cry for help.",
+    "Consider this: not buying things is literally free.",
+    "Therapy is $150/hr. This purchase? Also $150. Choose wisely.",
+    "Your future self is watching your spending in horror."
+  ],
+  personality: [
+    {type:"Chaotic Good Spender",desc:"You spend like there's no tomorrow but somehow survive. Your financial decisions make zero sense yet here you are, thriving in chaos."},
+    {type:"Delulu Billionaire",desc:"You live like you have unlimited funds. Reality disagrees but your aura doesn't care. Main character energy at its peak."},
+    {type:"Emotional Shopping Addict",desc:"Your feelings have a direct line to your wallet. Sad? Shop. Happy? Shop. Existential crisis? Prime delivery."},
+    {type:"Accidental Financial Guru",desc:"Against all odds, you somehow have money. Nobody knows how. Not even you. Keep doing whatever this is."},
+    {type:"Aesthetic Broke",desc:"You're broke but you look expensive. Every purchase is 'an investment in vibes.' Your bank account is confused."},
+    {type:"Midnight Menace",desc:"Your most dangerous hours are between 11 PM and 3 AM. That's when your cart gets heavy and your judgment gets light."},
+    {type:"Subscription Hoarder",desc:"You have more subscriptions than friends. Every app thinks you're a loyal customer. Your bank thinks you're a liability."},
+    {type:"Budgeting Philosopher",desc:"You create budgets like art pieces - beautiful, detailed, and completely fictional. But hey, at least you try."}
+  ],
+  ticker: [
+    {name:"CRY",base:"CryFinance Corp"},
+    {name:"BRKE",base:"BrokeCoin"},
+    {name:"DLUL",base:"Delulu Inc"},
+    {name:"AURA",base:"Aura Technologies"},
+    {name:"IMP",base:"Impulse Buy Holdings"},
+    {name:"TEAR",base:"Tear Drops Ltd"},
+    {name:"VIBE",base:"Vibe Check Capital"},
+    {name:"SAAD",base:"Sad Money Group"}
+  ]
+};
+
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function pickN(arr,n){const s=[...arr];const r=[];for(let i=0;i<Math.min(n,s.length);i++){const idx=Math.floor(Math.random()*s.length);r.push(s.splice(idx,1)[0])}return r}
+
+// ---- STATE ----
+let state = {
+  balance: 2500,
+  expenses: [],
+  goals: [],
+  subscriptions: [],
+  billionaire: false,
+  lastInsight: ''
+};
+
+function saveState(){
+  try{localStorage.setItem('cryfinance_data',JSON.stringify(state))}catch(e){}
+}
+
+function loadState(){
+  try{
+    const d = localStorage.getItem('cryfinance_data');
+    if(d){
+      const parsed = JSON.parse(d);
+      state = {...state,...parsed};
+    }
+  }catch(e){}
+}
+
+// ---- FORMAT ----
+function fmt(n){
+  const num = Math.abs(n);
+  let s;
+  if(state.billionaire && n >= 0){
+    s = '$' + num.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    return s + ' 💎';
+  }
+  s = '$' + num.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return n < 0 ? '-' + s : s;
+}
+
+function fmtShort(n){
+  if(Math.abs(n)>=1000000) return '$'+(n/1000000).toFixed(1)+'M';
+  if(Math.abs(n)>=1000) return '$'+(n/1000).toFixed(1)+'K';
+  return '$'+Math.round(n);
+}
+
+// ---- TOAST ----
+function toast(msg, type='info', dur=3500){
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),300)},dur);
+}
+
+// ---- CONFETTI ----
+function spawnConfetti(count=30){
+  const colors = ['#FFB6C1','#D8B4FE','#FFD700','#E8A0B4','#6EE7B7','#F87171','#A5B4FC','#5EEAD4'];
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random()*100+'vw';
+    p.style.top = -10+'px';
+    p.style.background = pick(colors);
+    p.style.borderRadius = Math.random()>.5?'50%':'2px';
+    p.style.width = (4+Math.random()*8)+'px';
+    p.style.height = (4+Math.random()*8)+'px';
+    p.style.animationDuration = (1.5+Math.random()*1.5)+'s';
+    p.style.animationDelay = (Math.random()*.5)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),4000);
+  }
+}
+
+// ---- DRAMATIC FLASH ----
+function dramaticFlash(){
+  const f = document.createElement('div');
+  f.className = 'dramatic-flash';
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),700);
+}
+
+// ---- NAVIGATION ----
+let currentPage = 'dashboard';
+function navigateTo(page){
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active',n.dataset.page===page);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='aura') renderAura();
+  if(page==='expenses') renderExpenses();
+  if(page==='savings') renderGoals();
+  if(page==='subscriptions') renderSubscriptions();
+  if(page==='dashboard') renderDashboard();
+}
+
+document.querySelectorAll('.nav-item').forEach(n=>{
+  n.addEventListener('click',()=>navigateTo(n.dataset.page));
+});
+
+// ---- MODAL ----
+function openModal(html){
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+document.getElementById('modalOverlay').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+// ---- BACKGROUND CANVAS ----
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas(){
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function initParticles(){
+  particles = [];
+  const count = Math.min(50, Math.floor(window.innerWidth * window.innerHeight / 20000));
+  const colors = ['rgba(255,182,193,','rgba(216,180,254,','rgba(232,160,180,','rgba(255,215,0,','rgba(192,192,192,'];
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: Math.random()*bgCanvas.width,
+      y: Math.random()*bgCanvas.height,
+      r: Math.max(0.5, 0.5+Math.random()*2),
+      vx: (Math.random()-.5)*.3,
+      vy: -Math.random()*.4-.1,
+      color: pick(colors),
+      alpha: .15+Math.random()*.35,
+      pulse: Math.random()*Math.PI*2,
+      pulseSpeed: .01+Math.random()*.02
+    });
+  }
+}
+
+function drawParticles(){
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+  particles.forEach(p=>{
+    p.x += p.vx;
+    p.y += p.vy;
+    p.pulse += p.pulseSpeed;
+    const a = p.alpha * (.6 + .4*Math.sin(p.pulse));
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, Math.max(0.3,p.r), 0, Math.PI*2);
+    bgCtx.fillStyle = p.color + a + ')';
+    bgCtx.fill();
+    // glow
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, Math.max(0.5,p.r*3), 0, Math.PI*2);
+    bgCtx.fillStyle = p.color + (a*.15) + ')';
+    bgCtx.fill();
+    if(p.y < -10){p.y=bgCanvas.height+10;p.x=Math.random()*bgCanvas.width}
+    if(p.x<-10) p.x=bgCanvas.width+10;
+    if(p.x>bgCanvas.width+10) p.x=-10;
+  });
+  requestAnimationFrame(drawParticles);
+}
+
+initParticles();
+drawParticles();
+
+// ---- TICKER ----
+function initTicker(){
+  let html = '';
+  for(let r=0;r<2;r++){
+    MSG.ticker.forEach(t=>{
+      const change = (Math.random()*30-15).toFixed(1);
+      const up = parseFloat(change)>=0;
+      html += `<span class="ticker-item">${t.name} ${up?'+':''}${change}% ${up?'<span class="up">&#9650;</span>':'<span class="down">&#9660;</span>'} <span style="opacity:.5">${t.base}</span></span>`;
+    });
+  }
+  document.getElementById('tickerInner').innerHTML = html;
+}
+
+// ---- DASHBOARD ----
+function renderDashboard(){
+  // Balance
+  const balEl = document.getElementById('balanceDisplay');
+  balEl.textContent = fmt(state.balance);
+
+  // Wallet mood
+  const totalSpent = state.expenses.reduce((s,e)=>s+e.amount,0);
+  const totalSaved = state.goals.reduce((s,g)=>s+g.saved,0);
+  const totalSubs = state.subscriptions.reduce((s,sub)=>s+sub.amount,0);
+  const mood = document.getElementById('walletMood');
+  if(totalSpent > state.balance * 2) mood.textContent = '🫠';
+  else if(totalSpent > state.balance) mood.textContent = '😭';
+  else if(totalSpent > state.balance * .5) mood.textContent = '😰';
+  else if(totalSpent > 0) mood.textContent = '😊';
+  else mood.textContent = '😴';
+
+  // Sub text
+  const sub = document.getElementById('balanceSub');
+  if(state.expenses.length === 0) sub.textContent = 'No purchases yet. Suspicious...';
+  else if(totalSpent < 50) sub.textContent = 'Barely spending. Are you okay?';
+  else if(totalSpent < 500) sub.textContent = 'Cautiously spending. We see you.';
+  else sub.textContent = 'Your bank account is in my thoughts.';
+
+  // Stats
+  document.getElementById('statSpent').textContent = fmtShort(totalSpent);
+  document.getElementById('statSaved').textContent = fmtShort(totalSaved);
+  document.getElementById('statSubs').textContent = fmtShort(totalSubs);
+  document.getElementById('statCount').textContent = state.expenses.length;
+
+  // Broke meter
+  const effectiveBalance = state.balance - totalSubs * 6;
+  const brokeLevel = effectiveBalance <= 0 ? 100 : Math.max(0, Math.min(100, (1 - effectiveBalance / Math.max(1, state.balance + totalSpent)) * 100));
+  document.getElementById('brokeFill').style.width = brokeLevel + '%';
+  const brokeLabels = ['Safe... for now','Slightly concerning','Moderately broke','Dangerously broke','Maximum broke','Financial catastrophe'];
+  const bIdx = Math.min(5, Math.floor(brokeLevel / 20));
+  document.getElementById('brokeLabel').textContent = brokeLabels[bIdx];
+
+  // Insight
+  const insightEl = document.getElementById('insightCard');
+  let insight = state.lastInsight;
+  if(!insight || Math.random() < .3){
+    insight = pick(MSG.insight);
+    state.lastInsight = insight;
+    saveState();
+  }
+  insightEl.textContent = insight;
+
+  // Recent expenses
+  const recent = document.getElementById('recentExpenses');
+  const last5 = state.expenses.slice(-5).reverse();
+  if(last5.length === 0){
+    recent.innerHTML = '<div class="empty-state"><div class="icon">🧾</div><div class="text">No expenses yet.<br>Go make some questionable purchases.</div></div>';
+  } else {
+    recent.innerHTML = last5.map(e => expenseItemHTML(e)).join('');
+  }
+}
+
+function expenseItemHTML(e){
+  const cat = CAT_MAP[e.category] || CAT_MAP.food;
+  return `<div class="expense-item">
+    <div class="cat-icon ${cat.cls}">${cat.icon}</div>
+    <div class="info">
+      <div class="name">${esc(e.name)}</div>
+      <div class="meta">${cat.name} &middot; ${formatDate(e.date)}</div>
+    </div>
+    <div class="amount">-${fmt(e.amount)}</div>
+    <button class="del-btn" onclick="deleteExpense(${e.id})" aria-label="Delete">&times;</button>
+  </div>`;
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function formatDate(d){
+  if(!d) return '';
+  const dt = new Date(d);
+  const now = new Date();
+  const diff = now - dt;
+  if(diff < 60000) return 'Just now';
+  if(diff < 3600000) return Math.floor(diff/60000)+'m ago';
+  if(diff < 86400000) return Math.floor(diff/3600000)+'h ago';
+  if(diff < 604800000) return Math.floor(diff/86400000)+'d ago';
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+// ---- EXPENSES PAGE ----
+let activeFilter = 'all';
+
+function renderFilterPills(){
+  const c = document.getElementById('filterPills');
+  let html = `<button class="pill ${activeFilter==='all'?'active':''}" onclick="setFilter('all')">All</button>`;
+  CATEGORIES.forEach(cat=>{
+    html += `<button class="pill ${activeFilter===cat.id?'active':''}" onclick="setFilter('${cat.id}')">${cat.icon} ${cat.name}</button>`;
+  });
+  c.innerHTML = html;
+}
+
+function setFilter(f){
+  activeFilter = f;
+  renderFilterPills();
+  renderExpenses();
+}
+
+function renderExpenses(){
+  renderFilterPills();
+  const list = document.getElementById('expenseList');
+  let filtered = activeFilter==='all' ? state.expenses : state.expenses.filter(e=>e.category===activeFilter);
+  filtered = filtered.slice().reverse();
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty-state"><div class="icon">🛒</div><div class="text">${activeFilter==='all'?'No expenses recorded yet.':'No expenses in this category.'}<br>Time to make some bad decisions.</div></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(e => expenseItemHTML(e)).join('');
+}
+
+function addExpense(name, amount, category){
+  const exp = {
+    id: Date.now(),
+    name: name.trim(),
+    amount: parseFloat(amount),
+    category,
+    date: new Date().toISOString(),
+    message: pick(MSG.expense)
+  };
+  state.expenses.push(exp);
+  state.balance -= exp.amount;
+  saveState();
+
+  // Dramatic reaction for expensive items
+  if(exp.amount >= 100){
+    dramaticFlash();
+    const balEl = document.getElementById('balanceDisplay');
+    balEl.classList.add('shake');
+    setTimeout(()=>balEl.classList.remove('shake'),600);
+    toast(exp.message, 'warn', 4000);
+  } else if(exp.amount >= 30){
+    toast(exp.message, 'chaos', 3000);
+  } else {
+    toast(exp.message, 'info', 2500);
+  }
+}
+
+function deleteExpense(id){
+  const idx = state.expenses.findIndex(e=>e.id===id);
+  if(idx===-1) return;
+  const exp = state.expenses[idx];
+  state.balance += exp.amount;
+  state.expenses.splice(idx,1);
+  saveState();
+  toast('💖 Refunded. Character development.', 'success', 2500);
+  renderExpenses();
+  renderDashboard();
+}
+
+document.getElementById('addExpenseBtn').addEventListener('click',()=>{
+  let catOptions = CATEGORIES.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  openModal(`
+    <div class="modal-title">New Expense</div>
+    <div class="form-group">
+      <label class="form-label">What did you buy?</label>
+      <input class="form-input" id="mExpName" placeholder="Another thing I didn't need..." autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">How much damage?</label>
+      <input class="form-input" id="mExpAmount" type="number" min="0" step="0.01" placeholder="$0.00">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="form-select" id="mExpCat">${catOptions}</select>
+    </div>
+    <button class="btn btn-primary btn-full" id="mExpSubmit">Add to My Regrets</button>
+  `);
+  setTimeout(()=>{
+    document.getElementById('mExpName').focus();
+    document.getElementById('mExpSubmit').addEventListener('click',()=>{
+      const name = document.getElementById('mExpName').value;
+      const amount = document.getElementById('mExpAmount').value;
+      const cat = document.getElementById('mExpCat').value;
+      if(!name.trim()){toast('💀 Name your regret at least.','warn');return}
+      if(!amount || parseFloat(amount)<=0){toast('💀 How much did this crime cost?','warn');return}
+      addExpense(name, amount, cat);
+      closeModal();
+      renderExpenses();
+      renderDashboard();
+    });
+  },100);
+});
+
+// ---- AFFORD CALCULATOR ----
+document.getElementById('affordCheckBtn').addEventListener('click',()=>{
+  const name = document.getElementById('affordName').value.trim();
+  const price = parseFloat(document.getElementById('affordPrice').value);
+  if(!name){toast('💀 What are you trying to buy?','warn');return}
+  if(!price || price<=0){toast('💀 Price matters bestie.','warn');return}
+
+  const bal = state.balance;
+  const ratio = price / Math.max(1, bal);
+  let score, verdict, tier;
+
+  if(ratio <= 0.05){score=95;tier='yes'}
+  else if(ratio <= 0.15){score=80;tier='yes'}
+  else if(ratio <= 0.3){score=55;tier='maybe'}
+  else if(ratio <= 0.5){score=35;tier='maybe'}
+  else if(ratio <= 0.8){score=15;tier='no'}
+  else{score=3;tier='no'}
+
+  score = Math.min(100, Math.max(1, score + Math.floor(Math.random()*10-5)));
+  verdict = pick(MSG.afford[tier]);
+
+  const emotionalDmg = Math.min(100, Math.round(ratio * 120 + Math.random()*15));
+  const brokeProb = Math.min(100, Math.round(ratio * 100 + Math.random()*10));
+  const delusion = Math.min(100, Math.round((1-ratio)*60 + 30 + Math.random()*15));
+  const therapy = pick(MSG.therapy);
+
+  const scoreColor = score>=70?'#6EE7B7':score>=40?'#FFEC8B':'#F87171';
+  const dmgColor = emotionalDmg>=60?'#F87171':emotionalDmg>=30?'#FFEC8B':'#6EE7B7';
+  const brokeColor = brokeProb>=60?'#F87171':brokeProb>=30?'#FFEC8B':'#6EE7B7';
+  const delColor = delusion>=60?'#D8B4FE':delusion>=30?'#FFEC8B':'#93C5FD';
+
+  const circumference = 2 * Math.PI * 50;
+  const offset = circumference * (1 - score/100);
+
+  document.getElementById('affordResult').innerHTML = `
+    <div class="afford-score-ring">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="8"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="${scoreColor}" stroke-width="8"
+          stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}"
+          stroke-linecap="round" id="scoreCircle"/>
+      </svg>
+      <div class="score-text"><span id="scoreNum">0</span><span class="score-label">SCORE</span></div>
+    </div>
+    <div class="afford-verdict">${verdict}</div>
+    <div class="afford-bars">
+      <div class="afford-bar-row">
+        <span class="afford-bar-label">Emotional Dmg</span>
+        <div class="afford-bar-track"><div class="afford-bar-fill" style="width:0%;background:${dmgColor}" id="abDmg"></div></div>
+        <span class="afford-bar-val" style="color:${dmgColor}" id="abDmgV">0%</span>
+      </div>
+      <div class="afford-bar-row">
+        <span class="afford-bar-label">Broke Prob</span>
+        <div class="afford-bar-track"><div class="afford-bar-fill" style="width:0%;background:${brokeColor}" id="abBroke"></div></div>
+        <span class="afford-bar-val" style="color:${brokeColor}" id="abBrokeV">0%</span>
+      </div>
+      <div class="afford-bar-row">
+        <span class="afford-bar-label">Delusion Level</span>
+        <div class="afford-bar-track"><div class="afford-bar-fill" style="width:0%;background:${delColor}" id="abDel"></div></div>
+        <span class="afford-bar-val" style="color:${delColor}" id="abDelV">0%</span>
+      </div>
+    </div>
+    <div class="afford-advice">🛋️ <strong>Therapy Advice:</strong> ${therapy}</div>
+  `;
+  document.getElementById('affordResult').classList.add('show');
+
+  // Animate
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      document.getElementById('scoreCircle').style.transition = 'stroke-dashoffset 1.2s ease';
+      document.getElementById('scoreCircle').style.strokeDashoffset = offset;
+      animateNumber('scoreNum', 0, score, 1000);
+      animateBar('abDmg','abDmgV', emotionalDmg);
+      animateBar('abBroke','abBrokeV', brokeProb);
+      animateBar('abDel','abDelV', delusion);
+    },50);
+  });
+
+  if(tier==='no') dramaticFlash();
+});
+
+function animateNumber(elId, from, to, dur){
+  const el = document.getElementById(elId);
+  const start = performance.now();
+  function step(ts){
+    const p = Math.min(1,(ts-start)/dur);
+    const ease = 1-Math.pow(1-p,3);
+    el.textContent = Math.round(from + (to-from)*ease);
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function animateBar(barId, valId, target){
+  const bar = document.getElementById(barId);
+  const val = document.getElementById(valId);
+  setTimeout(()=>{
+    bar.style.transition = 'width 1s ease';
+    bar.style.width = target + '%';
+    animateNumber(valId, 0, target, 1000);
+  },100);
+}
+
+// ---- SAVINGS GOALS ----
+function renderGoals(){
+  const list = document.getElementById('goalsList');
+  const totalSaved = state.goals.reduce((s,g)=>s+g.saved,0);
+  document.getElementById('totalSaved').textContent = fmt(totalSaved);
+  document.getElementById('goalCount').textContent = state.goals.length;
+
+  if(state.goals.length === 0){
+    list.innerHTML = '<div class="empty-state"><div class="icon">🐷</div><div class="text">No savings goals yet.<br>Set one. Pretend you\'ll achieve it.</div></div>';
+    return;
+  }
+  list.innerHTML = state.goals.map(g=>{
+    const pct = Math.min(100, Math.round(g.saved / Math.max(1,g.target) * 100));
+    const complete = pct >= 100;
+    return `<div class="goal-card" style="${complete?'border-color:rgba(110,231,183,.3)':''}">
+      <div class="goal-header">
+        <div class="goal-name">${g.icon} ${esc(g.name)}</div>
+        <div class="goal-amounts">${fmt(g.saved)} / ${fmt(g.target)}</div>
+      </div>
+      <div class="goal-track"><div class="goal-fill" style="width:${pct}%"></div></div>
+      <div class="goal-footer">
+        <span class="goal-pct" style="${complete?'color:#6EE7B7':''}">${pct}% ${complete?'✅':''}</span>
+        <div class="goal-actions">
+          <button onclick="addToGoal(${g.id})" title="Add savings" aria-label="Add savings">+</button>
+          <button onclick="deleteGoal(${g.id})" title="Delete goal" aria-label="Delete goal" style="color:#EF4444">&times;</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addGoal(name, target, icon){
+  state.goals.push({id:Date.now(), name:name.trim(), target:parseFloat(target), saved:0, icon});
+  saveState();
+  toast('💖 New goal added. Dreams are free at least.', 'success');
+  renderGoals();
+}
+
+function addToGoal(id){
+  const g = state.goals.find(g=>g.id===id);
+  if(!g) return;
+  const remaining = g.target - g.saved;
+  if(remaining <= 0){
+    toast('✨ Goal already complete. You did it. Sort of.','success');
+    return;
+  }
+  const amount = Math.min(remaining, Math.max(5, Math.round(remaining * (.1 + Math.random()*.3))));
+  g.saved += amount;
+  state.balance -= amount;
+  saveState();
+  spawnConfetti(15);
+  toast(pick(MSG.savings), 'success', 3000);
+  renderGoals();
+  renderDashboard();
+}
+
+function deleteGoal(id){
+  state.goals = state.goals.filter(g=>g.id!==id);
+  saveState();
+  toast('🗑️ Goal deleted. Back to having no direction.','info');
+  renderGoals();
+}
+
+document.getElementById('addGoalBtn').addEventListener('click',()=>{
+  openModal(`
+    <div class="modal-title">New Savings Goal</div>
+    <div class="form-group">
+      <label class="form-label">Goal Name</label>
+      <input class="form-input" id="mGoalName" placeholder="e.g. Escape Broke Era" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Target Amount</label>
+      <input class="form-input" id="mGoalTarget" type="number" min="1" step="0.01" placeholder="$0.00">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Icon</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="mGoalIcons">
+        ${['🎮','🖥️','☕','💪','👗','✈️','📱','🏠','🐱','💎','🎓','🛹'].map((ic,i)=>
+          `<button class="icon-btn goal-icon-pick ${i===0?'active':''}" data-icon="${ic}" style="width:44px;height:44px;font-size:1.3rem">${ic}</button>`
+        ).join('')}
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="mGoalSubmit">Set This Delusional Goal</button>
+  `);
+  let selectedIcon = '🎮';
+  setTimeout(()=>{
+    document.querySelectorAll('.goal-icon-pick').forEach(b=>{
+      b.addEventListener('click',()=>{
+        document.querySelectorAll('.goal-icon-pick').forEach(x=>x.style.borderColor='var(--glass-border)');
+        b.style.borderColor = 'var(--pink-deep)';
+        selectedIcon = b.dataset.icon;
+      });
+    });
+    document.getElementById('mGoalName').focus();
+    document.getElementById('mGoalSubmit').addEventListener('click',()=>{
+      const name = document.getElementById('mGoalName').value;
+      const target = document.getElementById('mGoalTarget').value;
+      if(!name.trim()){toast('💀 Name your dream at least.','warn');return}
+      if(!target || parseFloat(target)<=0){toast('💀 How much to fund this delusion?','warn');return}
+      addGoal(name, target, selectedIcon);
+      closeModal();
+    });
+  },100);
+});
+
+// ---- SUBSCRIPTIONS ----
+function renderSubscriptions(){
+  const list = document.getElementById('subList');
+  const totalEl = document.getElementById('subTotal');
+  const dangerEl = document.getElementById('dangerZone');
+
+  if(state.subscriptions.length === 0){
+    list.innerHTML = '<div class="empty-state"><div class="icon">🔄</div><div class="text">No subscriptions tracked.<br>Forgetting about them won\'t make them free.</div></div>';
+    totalEl.style.display = 'none';
+    dangerEl.style.display = 'none';
+    return;
+  }
+
+  list.innerHTML = state.subscriptions.map(s=>{
+    return `<div class="sub-item">
+      <div class="sub-icon">${s.icon}</div>
+      <div class="sub-info">
+        <div class="sub-name">${esc(s.name)}</div>
+        <div class="sub-cycle">${s.cycle}</div>
+      </div>
+      <div class="sub-amount">${fmt(s.amount)}</div>
+      <button class="sub-del" onclick="deleteSub(${s.id})" aria-label="Remove">&times;</button>
+    </div>`;
+  }).join('');
+
+  const monthly = state.subscriptions.reduce((s,sub)=>s+sub.amount,0);
+  document.getElementById('subTotalAmount').textContent = fmt(monthly) + '/mo';
+  totalEl.style.display = 'flex';
+
+  if(monthly > 100){
+    dangerEl.style.display = 'flex';
+    const msgs = [
+      `🚨 You're bleeding ${fmt(monthly)}/month on subscriptions. That's ${fmt(monthly*12)}/year. Your bank account is filing a lawsuit.`,
+      `🚨 ${fmt(monthly)}/month in subs? At this rate you're sponsoring the entire internet.`,
+      `🚨 Subscription overload detected. ${fmt(monthly*12)}/year could've been a vacation. Or therapy.`
+    ];
+    document.getElementById('dangerText').textContent = pick(msgs);
+  } else {
+    dangerEl.style.display = 'none';
+  }
+}
+
+function addSubscription(name, amount, cycle, icon){
+  state.subscriptions.push({id:Date.now(), name:name.trim(), amount:parseFloat(amount), cycle, icon});
+  saveState();
+  toast('🔄 Subscription added. Another leak in the budget.','chaos');
+  renderSubscriptions();
+}
+
+function deleteSub(id){
+  state.subscriptions = state.subscriptions.filter(s=>s.id!==id);
+  saveState();
+  toast('💔 Subscription removed. Financial freedom adjacent.','success');
+  renderSubscriptions();
+  renderDashboard();
+}
+
+document.getElementById('addSubBtn').addEventListener('click',()=>{
+  openModal(`
+    <div class="modal-title">Add Subscription</div>
+    <div class="form-group">
+      <label class="form-label">Service Name</label>
+      <input class="form-input" id="mSubName" placeholder="e.g. Netflix, Spotify..." autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Monthly Cost</label>
+      <input class="form-input" id="mSubAmount" type="number" min="0" step="0.01" placeholder="$0.00">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Billing Cycle</label>
+      <select class="form-select" id="mSubCycle">
+        <option value="Monthly">Monthly</option>
+        <option value="Yearly">Yearly</option>
+        <option value="Weekly">Weekly</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Icon</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="mSubIcons">
+        ${['📺','🎵','🎮','📱','💻','🏋️','📚','🧠','🎬','☁️','🎨','📸'].map((ic,i)=>
+          `<button class="icon-btn sub-icon-pick ${i===0?'active':''}" data-icon="${ic}" style="width:44px;height:44px;font-size:1.3rem">${ic}</button>`
+        ).join('')}
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="mSubSubmit">Add to Monthly Bleed</button>
+  `);
+  let selectedIcon = '📺';
+  setTimeout(()=>{
+    document.querySelectorAll('.sub-icon-pick').forEach(b=>{
+      b.addEventListener('click',()=>{
+        document.querySelectorAll('.sub-icon-pick').forEach(x=>x.style.borderColor='var(--glass-border)');
+        b.style.borderColor = 'var(--pink-deep)';
+        selectedIcon = b.dataset.icon;
+      });
+    });
+    document.getElementById('mSubName').focus();
+    document.getElementById('mSubSubmit').addEventListener('click',()=>{
+      const name = document.getElementById('mSubName').value;
+      const amount = document.getElementById('mSubAmount').value;
+      const cycle = document.getElementById('mSubCycle').value;
+      if(!name.trim()){toast('💀 What service are you paying for?','warn');return}
+      if(!amount || parseFloat(amount)<=0){toast('💀 How much does this cost monthly?','warn');return}
+      addSubscription(name, amount, cycle, selectedIcon);
+      closeModal();
+    });
+  },100);
+});
+
+// ---- AURA SCAN ----
+function calculateAura(){
+  const totalSpent = state.expenses.reduce((s,e)=>s+e.amount,0);
+  const totalSaved = state.goals.reduce((s,g)=>s+g.saved,0);
+  const subCount = state.subscriptions.length;
+  const expCount = state.expenses.length;
+  const lateNight = state.expenses.filter(e=>{
+    const h = new Date(e.date).getHours();
+    return h >= 22 || h <= 5;
+  }).length;
+  const emotionalCats = ['emotional','delulu','needed','late'];
+  const emotionalSpent = state.expenses.filter(e=>emotionalCats.includes(e.category)).reduce((s,e)=>s+e.amount,0);
+
+  const deluluWealth = Math.min(100, Math.max(5, 40 + totalSaved/10 + Math.random()*15));
+  const emotionalSpending = Math.min(100, Math.max(5, expCount > 0 ? (emotionalSpent / Math.max(1,totalSpent)) * 100 + Math.random()*10 : 10));
+  const financialStability = Math.min(100, Math.max(5, state.balance > 0 ? (state.balance / Math.max(1, state.balance + totalSpent)) * 100 : 5 + Math.random()*8));
+  const brokeProbability = Math.min(100, Math.max(5, 100 - financialStability + Math.random()*10 - 5));
+  const auraWealth = Math.min(100, Math.max(5, 50 + Math.random()*30 + (expCount > 0 ? 10 : 0)));
+  const mainCharacterEnergy = Math.min(100, Math.max(5, 60 + Math.random()*25 + (lateNight > 0 ? 10 : 0)));
+  const shoppingAddiction = Math.min(100, Math.max(5, expCount * 5 + subCount * 3 + Math.random()*10));
+  const emotionalROI = Math.min(100, Math.max(5, totalSaved > 0 ? 30 + totalSaved/20 : 5 + Math.random()*15));
+
+  return {deluluWealth:Math.round(deluluWealth),emotionalSpending:Math.round(emotionalSpending),
+    financialStability:Math.round(financialStability),brokeProbability:Math.round(brokeProbability),
+    auraWealth:Math.round(auraWealth),mainCharacterEnergy:Math.round(mainCharacterEnergy),
+    shoppingAddiction:Math.round(shoppingAddiction),emotionalROI:Math.round(emotionalROI)};
+}
+
+function renderAura(){
+  const aura = calculateAura();
+  const metrics = [
+    {name:'Delulu Wealth',val:aura.deluluWealth,color:'#FFD700'},
+    {name:'Emotional Spending',val:aura.emotionalSpending,color:'#FF5C8A'},
+    {name:'Financial Stability',val:aura.financialStability,color:'#6EE7B7'},
+    {name:'Broke Probability',val:aura.brokeProbability,color:'#F87171'},
+    {name:'Aura Wealth',val:aura.auraWealth,color:'#D8B4FE'},
+    {name:'Main Character',val:aura.mainCharacterEnergy,color:'#E8A0B4'},
+    {name:'Shopping Addiction',val:aura.shoppingAddiction,color:'#A5B4FC'},
+    {name:'Emotional ROI',val:aura.emotionalROI,color:'#5EEAD4'}
+  ];
+
+  const grid = document.getElementById('auraGrid');
+  grid.innerHTML = metrics.map((m,i)=>{
+    const circ = 2 * Math.PI * 28;
+    const offset = circ * (1 - m.val/100);
+    return `<div class="aura-item" style="animation-delay:${i*60}ms">
+      <div class="aura-ring">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="5"/>
+          <circle cx="35" cy="35" r="28" fill="none" stroke="${m.color}" stroke-width="5"
+            stroke-dasharray="${circ}" stroke-dashoffset="${circ}" stroke-linecap="round"
+            class="aura-circle" data-offset="${offset}"/>
+        </svg>
+        <div class="aura-val" style="color:${m.color}">${m.val}</div>
+      </div>
+      <div class="aura-name">${m.name}</div>
+    </div>`;
+  }).join('');
+
+  // Animate circles
+  setTimeout(()=>{
+    document.querySelectorAll('.aura-circle').forEach(c=>{
+      c.style.transition = 'stroke-dashoffset 1.2s ease';
+      c.style.strokeDashoffset = c.dataset.offset;
+    });
+  },100);
+
+  // Personality
+  const avgAura = (aura.auraWealth + aura.deluluWealth + aura.mainCharacterEnergy) / 3;
+  const avgBad = (aura.brokeProbability + aura.shoppingAddiction + aura.emotionalSpending) / 3;
+  let pIdx;
+  if(avgAura > avgBad + 20) pIdx = 3; // Accidental guru
+  else if(avgAura > 60) pIdx = 1; // Delulu billionaire
+  else if(aura.emotionalSpending > 60) pIdx = 2; // Emotional shopping addict
+  else if(aura.shoppingAddiction > 60) pIdx = 6; // Subscription hoarder
+  else if(aura.mainCharacterEnergy > 70) pIdx = 0; // Chaotic good
+  else if(aura.brokeProbability > 60) pIdx = 4; // Aesthetic broke
+  else if(state.expenses.filter(e=>{const h=new Date(e.date).getHours();return h>=22||h<=5}).length > state.expenses.length/2) pIdx = 5; // Midnight menace
+  else pIdx = 7; // Budgeting philosopher
+
+  const personality = MSG.personality[pIdx];
+  document.getElementById('auraType').textContent = personality.type;
+  document.getElementById('auraDesc').textContent = personality.desc;
+}
+
+// ---- BILLIONAIRE MODE ----
+document.getElementById('billionaireBtn').addEventListener('click',()=>{
+  state.billionaire = !state.billionaire;
+  saveState();
+  document.body.classList.toggle('billionaire', state.billionaire);
+  if(state.billionaire){
+    toast('💎 Delulu Billionaire Mode ACTIVATED.', 'chaos', 3000);
+    spawnConfetti(40);
+  } else {
+    toast('😭 Back to reality. Sad.', 'warn', 2000);
+  }
+  renderDashboard();
+});
+
+// ---- NOTIFICATIONS ----
+let notifCount = 0;
+function showRandomNotif(){
+  const notifs = [
+    "💎 Sugar daddy application pending...",
+    "💸 Emotional cashback: -$0 (you wish)",
+    "📉 Fake stock market panic in 3... 2... 1...",
+    "☁️ Touch grass reminder activated",
+    "🛌 Your wallet called. It's crying.",
+    "✨ Financial aura fluctuating...",
+    "💀 Your impulse buy radar is beeping",
+    "😏 Someone's credit card is sweating",
+    "🚨 Delusion levels critical",
+    "💫 Financial enlightenment loading... failed."
+  ];
+  toast(pick(notifs), pick(['info','chaos','warn']), 4000);
+  notifCount++;
+  const badge = document.getElementById('notifBadge');
+  badge.style.display = 'flex';
+  badge.textContent = notifCount > 9 ? '9+' : notifCount;
+}
+
+document.getElementById('notifBtn').addEventListener('click',()=>{
+  notifCount = 0;
+  document.getElementById('notifBadge').style.display = 'none';
+  showRandomNotif();
+});
+
+// Random notifications
+setInterval(()=>{
+  if(Math.random() < .3) showRandomNotif();
+}, 25000);
+
+// ---- STARTUP SEQUENCE ----
+const startupTexts = [
+  "Loading emotional debt...",
+  "Checking broke levels...",
+  "Connecting to emotionally unstable servers...",
+  "Restoring delusion economy...",
+  "Scanning shopping addiction...",
+  "Activating broke billionaire mode...",
+  "Almost there... probably..."
+];
+
+function runStartup(){
+  const textEl = document.getElementById('loadText');
+  const barEl = document.getElementById('loadBar');
+  let i = 0;
+  const interval = setInterval(()=>{
+    if(i < startupTexts.length){
+      textEl.style.opacity = '0';
+      setTimeout(()=>{
+        textEl.textContent = startupTexts[i];
+        textEl.style.opacity = '1';
+        barEl.style.width = ((i+1)/startupTexts.length*100) + '%';
+        i++;
+      },200);
+    } else {
+      clearInterval(interval);
+      setTimeout(()=>{
+        document.getElementById('startup').classList.add('hide');
+        document.getElementById('app').style.opacity = '1';
+        document.getElementById('bottom-nav').style.opacity = '1';
+        setTimeout(()=>{
+          document.getElementById('startup').remove();
+          // Welcome toast
+          setTimeout(()=>{
+            if(state.expenses.length === 0){
+              toast('💖 Welcome to CryFinance. Your financially unstable best friend.', 'info', 4000);
+            } else {
+              toast('💖 Welcome back. Your wallet missed you. (It lied.)', 'info', 4000);
+            }
+          },500);
+        },800);
+      },400);
+    }
+  },550);
+}
+
+// ---- ICON PICKER STYLE FIX ----
+// Applied inline for active state
+const styleTag = document.createElement('style');
+styleTag.textContent = `.icon-btn.active{border-color:var(--pink-deep)!important;background:var(--glass-strong)!important}`;
+document.head.appendChild(styleTag);
+
+// ---- INIT ----
+function init(){
+  loadState();
+  if(state.billionaire) document.body.classList.add('billionaire');
+  initTicker();
+  renderDashboard();
+  renderExpenses();
+  renderGoals();
+  renderSubscriptions();
+  runStartup();
+}
+
+init();
+
+// ---- KEYBOARD SHORTCUT (close modal on Escape) ----
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeModal();
+});
+
+// ---- HANDLE RESIZE FOR PARTICLES ----
+window.addEventListener('resize',()=>{
+  initParticles();
+});
+</script>
+</body>
+</html>
